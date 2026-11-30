@@ -1,3 +1,12 @@
+## [2.0.0] - 2026-11-30
+
+### 🚀 Features
+
+- [**breaking**] Pages in languages, translations pointing to their original
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.3.0
 ## [1.3.0] - 2026-11-27
 
 ### 🚀 Features
