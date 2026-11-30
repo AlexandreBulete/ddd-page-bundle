@@ -31,7 +31,7 @@ final readonly class PlacePageHandler
                 throw new UnknownPlacementException($placement);
             }
             if ($this->placements->isExclusive($placement)) {
-                foreach ($this->pages->placedAt($placement) as $holder) {
+                foreach ($this->pages->placedAt($placement, $page->locale) as $holder) {
                     if (!$holder->id->equals($page->id)) {
                         throw new PlacementTakenException($placement, $holder->title);
                     }

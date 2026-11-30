@@ -12,7 +12,18 @@ use AlexandreBulete\DddPageBundle\Application\Command\PlacePage\PlacePageCommand
 use AlexandreBulete\DddPageBundle\Application\Command\PlacePage\PlacePageHandler;
 use AlexandreBulete\DddPageBundle\Application\Command\PublishPage\PublishPageCommand;
 use AlexandreBulete\DddPageBundle\Application\Command\PublishPage\PublishPageHandler;
+use AlexandreBulete\DddFoundation\Domain\ValueObject\LocaleVO;
+use AlexandreBulete\DddFoundation\Infrastructure\Locale\ConfiguredLocales;
+use AlexandreBulete\DddPageBundle\Application\Command\DeletePage\DeletePageCommand;
+use AlexandreBulete\DddPageBundle\Application\Command\DeletePage\DeletePageHandler;
+use AlexandreBulete\DddPageBundle\Application\Command\TranslatePage\TranslatePageCommand;
+use AlexandreBulete\DddPageBundle\Application\Command\TranslatePage\TranslatePageHandler;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPage\FindPublishedPageHandler;
+use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPageVersions\FindPublishedPageVersionsHandler;
+use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPageVersions\FindPublishedPageVersionsQuery;
+use AlexandreBulete\DddPageBundle\Domain\Exception\PageHasTranslationsException;
+use AlexandreBulete\DddPageBundle\Domain\Exception\TranslationExistsException;
+use AlexandreBulete\DddPageBundle\Domain\Exception\UnknownLocaleException;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPage\FindPublishedPageQuery;
 use AlexandreBulete\DddPageBundle\Domain\Exception\PageNotFoundException;
 use AlexandreBulete\DddPageBundle\Domain\Exception\PlacementTakenException;
@@ -35,12 +46,14 @@ final class PublishedPagesTest extends TestCase
     private EntityManagerInterface $em;
     private DoctrinePageRepository $pages;
     private MockClock $clock;
+    private ConfiguredLocales $locales;
 
     protected function setUp(): void
     {
         $this->em = PageDatabase::migrated();
         $this->pages = new DoctrinePageRepository($this->em, new NullEventPublisher());
         $this->clock = new MockClock('2026-11-24 10:00:00');
+        $this->locales = new ConfiguredLocales(['fr', 'en'], PageDatabase::DEFAULT_LOCALE);
     }
 
     protected function tearDown(): void
@@ -56,9 +69,9 @@ final class PublishedPagesTest extends TestCase
         $this->create('Brouillon');
         $this->em->clear();
 
-        self::assertSame(['Mentions légales', 'Politique de confidentialité'], array_map(static fn (Page $p): string => $p->title, $this->pages->published()));
+        self::assertSame(['Mentions légales', 'Politique de confidentialité'], array_map(static fn (Page $p): string => $p->title, $this->pages->published(LocaleVO::fromString('fr'))));
 
-        $find = new FindPublishedPageHandler($this->pages);
+        $find = new FindPublishedPageHandler($this->pages, $this->locales);
         self::assertSame('Mentions légales', $find(new FindPublishedPageQuery(Slug::fromString('mentions-legales')))->title);
         $this->expectException(PageNotFoundException::class);
         $find(new FindPublishedPageQuery(Slug::fromString('brouillon')));
@@ -82,8 +95,8 @@ final class PublishedPagesTest extends TestCase
         $this->online($this->create('Ailleurs'));
         $this->em->clear();
 
-        self::assertSame(['Mentions légales'], array_map(static fn (Page $p): string => $p->title, $this->pages->published(Placement::fromString('legal'))));
-        self::assertCount(2, $this->pages->published());
+        self::assertSame(['Mentions légales'], array_map(static fn (Page $p): string => $p->title, $this->pages->published(LocaleVO::fromString('fr'), Placement::fromString('legal'))));
+        self::assertCount(2, $this->pages->published(LocaleVO::fromString('fr')));
     }
 
     #[Test]
@@ -104,6 +117,68 @@ final class PublishedPagesTest extends TestCase
         $this->place($other, 'sidebar');
     }
 
+    #[Test]
+    public function a_translation_has_its_own_address_in_its_language(): void
+    {
+        $original = $this->online($this->create('Mentions légales'));
+        $english = $this->translate($original, 'en');
+        $this->em->clear();
+
+        // Same slug, two languages, two pages; the English one is still offline.
+        $find = new FindPublishedPageHandler($this->pages, $this->locales);
+        self::assertSame('fr', $find(new FindPublishedPageQuery(Slug::fromString('mentions-legales')))->locale->value());
+        self::assertSame([], $this->pages->published(LocaleVO::fromString('en')));
+
+        $this->online($english);
+        $this->em->clear();
+        self::assertSame('en', $find(new FindPublishedPageQuery(Slug::fromString('mentions-legales'), LocaleVO::fromString('en')))->locale->value());
+
+        $versions = (new FindPublishedPageVersionsHandler($this->pages))(new FindPublishedPageVersionsQuery($english->id));
+        self::assertSame(['fr', 'en'], array_map(static fn (Page $p): string => $p->locale->value(), $versions));
+    }
+
+    #[Test]
+    public function one_version_per_language_of_the_site(): void
+    {
+        $original = $this->create('Crédits');
+        $this->translate($original, 'en');
+
+        try {
+            $this->translate($original, 'en');
+            self::fail('Expected the English version to exist already.');
+        } catch (TranslationExistsException $e) {
+            self::assertSame('en', $e->locale->value());
+        }
+
+        $this->expectException(UnknownLocaleException::class);
+        $this->translate($original, 'de');
+    }
+
+    #[Test]
+    public function an_original_goes_after_its_translations(): void
+    {
+        $original = $this->create('Crédits');
+        $english = $this->translate($original, 'en');
+        $delete = new DeletePageHandler($this->pages);
+
+        try {
+            $delete(new DeletePageCommand($original->id));
+            self::fail('Expected the original to be kept while translated.');
+        } catch (PageHasTranslationsException $e) {
+            self::assertSame(['en'], $e->locales);
+        }
+
+        $delete(new DeletePageCommand($english->id));
+        $delete(new DeletePageCommand($original->id));
+        $this->em->clear();
+        self::assertNull($this->pages->findById($original->id));
+    }
+
+    private function translate(Page $page, string $locale): Page
+    {
+        return (new TranslatePageHandler($this->pages, $this->locales, $this->clock))(new TranslatePageCommand($page->id, LocaleVO::fromString($locale)));
+    }
+
     private function place(Page $page, ?string $placement): Page
     {
         $catalog = new ConfiguredPlacementCatalog([
@@ -116,7 +191,7 @@ final class PublishedPagesTest extends TestCase
 
     private function create(string $title): Page
     {
-        return (new CreatePageHandler($this->pages, new AsciiSlugGenerator(), $this->clock))(new CreatePageCommand($title, null, 'Texte.'));
+        return (new CreatePageHandler($this->pages, new AsciiSlugGenerator(), $this->clock, $this->locales))(new CreatePageCommand($title, null, 'Texte.'));
     }
 
     private function online(Page $page): Page

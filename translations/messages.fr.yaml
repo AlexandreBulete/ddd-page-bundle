@@ -3,6 +3,7 @@ page:
         content: Contenu
         publication: Publication
         address: Adresse
+        translations: Traductions
     ui:
         pages: Pages
         page: page
@@ -24,6 +25,11 @@ page:
         published: En ligne
         published_help: "Décochée, la page n'existe pas pour les visiteurs."
         updated_at: Mise à jour
+        locale: Langue
     slug:
         label: Adresse
         help: "La fin de l'URL, par exemple mentions-legales. Vide : tirée du titre."
+    translations:
+        create: "Créer la version %locale%"
+        help: "Une copie hors ligne de cette page, à réécrire dans la langue choisie."
+        save_first: "Enregistrez la page pour pouvoir la traduire."

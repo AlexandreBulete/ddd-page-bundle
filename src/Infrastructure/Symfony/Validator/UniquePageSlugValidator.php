@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Validator;
 
+use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
+use AlexandreBulete\DddFoundation\Domain\ValueObject\LocaleVO;
 use AlexandreBulete\DddPageBundle\Domain\Repository\PageRepositoryInterface;
 use AlexandreBulete\DddPageBundle\Domain\Service\SlugGeneratorInterface;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\Slug;
@@ -17,6 +19,7 @@ final class UniquePageSlugValidator extends ConstraintValidator
     public function __construct(
         private readonly PageRepositoryInterface $pages,
         private readonly SlugGeneratorInterface $slugger,
+        private readonly LocalesInterface $locales,
     ) {}
 
     public function validate(mixed $value, Constraint $constraint): void
@@ -41,7 +44,9 @@ final class UniquePageSlugValidator extends ConstraintValidator
             return;
         }
 
-        $holder = $this->pages->findBySlug($slug);
+        // Unique within the page's language; a new page is in the default one.
+        $locale = $value->locale !== null ? LocaleVO::fromString($value->locale) : $this->locales->default();
+        $holder = $this->pages->findBySlug($slug, $locale);
         if ($holder === null || ($value->id !== null && $holder->id->value()->equals($value->id))) {
             return;
         }

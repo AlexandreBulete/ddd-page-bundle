@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\State\Provider;
 
+use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
+use AlexandreBulete\DddPageBundle\Application\Query\FindPageVersions\FindPageVersionsQuery;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPage\FindPageQuery;
 use AlexandreBulete\DddPageBundle\Domain\Model\Page;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\PageId;
@@ -20,6 +22,7 @@ final readonly class PageItemProvider implements ProviderInterface
     public function __construct(
         private QueryBusInterface $queryBus,
         private PublicPage $publicPage,
+        private LocalesInterface $locales,
     ) {}
 
     public function provide(Operation $operation, Context $context): ?PageResource
@@ -34,7 +37,27 @@ final readonly class PageItemProvider implements ProviderInterface
 
         $resource = PageResource::fromModel($page);
         if ($page->published) {
-            $resource->publicUrl = $this->publicPage->url($page->slug->value());
+            $resource->publicUrl = $this->publicPage->url($page->slug->value(), $page->locale->value());
+        }
+        if ($this->locales->isMultilingual()) {
+            /** @var list<Page> $versions */
+            $versions = $this->queryBus->ask(new FindPageVersionsQuery($page->id));
+            $present = [];
+            foreach ($versions as $version) {
+                $present[] = $version->locale->value();
+                $resource->versions[] = [
+                    'id' => (string) $version->id,
+                    'locale' => $version->locale->value(),
+                    'title' => $version->title,
+                    'published' => $version->published,
+                    'current' => $version->id->equals($page->id),
+                ];
+            }
+            foreach ($this->locales->enabled() as $locale) {
+                if (!in_array($locale->value(), $present, true)) {
+                    $resource->missingLocales[] = $locale->value();
+                }
+            }
         }
 
         return $resource;

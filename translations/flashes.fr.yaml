@@ -1,5 +1,11 @@
+page:
+    translated: "Version %locale% créée, hors ligne : réécrivez-la puis mettez-la en ligne."
 domain_refusal:
     empty_page_exception: "Une page vide ne peut pas être mise en ligne, ni vidée une fois en ligne."
     slug_already_used_exception: "Une autre page utilise déjà l'adresse « %slug% »."
     unknown_placement_exception: "Le site ne propose pas l'emplacement « %placement% »."
     placement_taken_exception: "La page « %holder% » occupe déjà cet emplacement : retirez-l'en d'abord."
+    page_has_translations_exception: "Supprimez d'abord les traductions de cette page (%languages%)."
+    translation_exists_exception: "La page a déjà une version dans cette langue : « %title% »."
+    unknown_locale_exception: "Le site n'est pas rédigé dans la langue « %locale% »."
+    same_language_exception: "La page est déjà dans cette langue."

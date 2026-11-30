@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddPageBundle\Tests\Integration;
 
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Migrations\Version20261124100000;
+use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\LocaleColumnDefault;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Migrations\Version20261126100000;
+use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Migrations\Version20261201120000;
+use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\LocaleType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\PageIdType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\PlacementType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\SlugType;
@@ -13,9 +16,11 @@ use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\Mapping\Driver\SimplifiedXmlDriver;
 use Doctrine\ORM\ORMSetup;
 use Psr\Log\NullLogger;
@@ -26,9 +31,11 @@ use Psr\Log\NullLogger;
  */
 final class PageDatabase
 {
+    public const string DEFAULT_LOCALE = 'fr';
+
     public static function migrated(): EntityManagerInterface
     {
-        foreach ([PageIdType::NAME => PageIdType::class, SlugType::NAME => SlugType::class, PlacementType::NAME => PlacementType::class] as $name => $class) {
+        foreach ([PageIdType::NAME => PageIdType::class, SlugType::NAME => SlugType::class, PlacementType::NAME => PlacementType::class, LocaleType::NAME => LocaleType::class] as $name => $class) {
             if (!Type::hasType($name)) {
                 Type::addType($name, $class);
             }
@@ -48,8 +55,10 @@ final class PageDatabase
         }
 
         // What `doctrine:migrations:migrate` does for a Schema API migration.
-        foreach ([Version20261124100000::class, Version20261126100000::class] as $class) {
-            $migration = new $class($connection, new NullLogger());
+        foreach ([Version20261124100000::class, Version20261126100000::class, Version20261201120000::class] as $class) {
+            $migration = $class === Version20261201120000::class
+                ? new $class($connection, new NullLogger(), self::DEFAULT_LOCALE)
+                : new $class($connection, new NullLogger());
             $from = $schemaManager->introspectSchema();
             $to = clone $from;
             $migration->up($to);
@@ -58,7 +67,10 @@ final class PageDatabase
             }
         }
 
-        return new EntityManager($connection, $config);
+        $events = new EventManager();
+        $events->addEventListener(Events::loadClassMetadata, new LocaleColumnDefault(self::DEFAULT_LOCALE));
+
+        return new EntityManager($connection, $config, $events);
     }
 
     private static function connect(Configuration $config): Connection

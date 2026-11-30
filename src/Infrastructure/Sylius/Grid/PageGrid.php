@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Grid;
 
+use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource\PageResource;
 use Sylius\Bundle\GridBundle\Builder\Action\CreateAction;
 use Sylius\Bundle\GridBundle\Builder\Action\DeleteAction;
@@ -19,6 +20,10 @@ use Sylius\Component\Grid\Builder\GridBuilderInterface;
 
 class PageGrid extends AbstractGrid implements ResourceAwareGridInterface
 {
+    public function __construct(
+        private readonly LocalesInterface $locales,
+    ) {}
+
     public static function getName(): string
     {
         return self::class;
@@ -29,7 +34,12 @@ class PageGrid extends AbstractGrid implements ResourceAwareGridInterface
         $gridBuilder
             ->setProvider(PageGridProvider::class)
             ->orderBy('title', 'asc')
-            ->addField(StringField::create('title')->setLabel('page.page.title')->setSortable(true))
+            ->addField(StringField::create('title')->setLabel('page.page.title')->setSortable(true));
+        // The language column only where there is a choice of languages.
+        if ($this->locales->isMultilingual()) {
+            $gridBuilder->addField(StringField::create('locale')->setLabel('page.page.locale'));
+        }
+        $gridBuilder
             ->addField(StringField::create('slug')->setLabel('page.slug.label'))
             ->addField(StringField::create('placementLabel')->setLabel('page.page.placement'))
             ->addField(TwigField::create('published', '@DddSylius/admin/grid/field/status.html.twig')->setLabel('page.page.status')->setPath('adminStatus')->setSortable(true, 'published'))

@@ -57,6 +57,21 @@ final class PageResource implements ResourceInterface, AdminRecordInterface
         /** The placement's label, for the list. */
         public ?string $placementLabel = null,
         public ?string $publicUrl = null,
+        public ?string $locale = null,
+        public bool $translation = false,
+        /**
+         * Every version of the page, this one included, on a site in several
+         * languages: for the translations card.
+         *
+         * @var list<array{id: string, locale: string, title: string, published: bool, current: bool}>
+         */
+        public array $versions = [],
+        /**
+         * The site's languages the page has no version in yet.
+         *
+         * @var list<string>
+         */
+        public array $missingLocales = [],
     ) {}
 
     public function getId(): ?AbstractUid
@@ -102,6 +117,8 @@ final class PageResource implements ResourceInterface, AdminRecordInterface
             updatedAt: $page->updatedAt,
             placement: $page->placement?->value(),
             placementLabel: $placementLabel,
+            locale: $page->locale->value(),
+            translation: $page->isTranslation(),
         );
     }
 }

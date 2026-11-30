@@ -24,7 +24,7 @@ final readonly class ChangePageSlugHandler
         $page = $this->pages->findById($command->id)
             ?? throw new EntityNotFoundException(Page::class, $command->id);
 
-        $holder = $this->pages->findBySlug($command->slug);
+        $holder = $this->pages->findBySlug($command->slug, $page->locale);
         if ($holder !== null && !$holder->id->equals($page->id)) {
             throw new SlugAlreadyUsedException($command->slug);
         }

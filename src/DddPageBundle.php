@@ -6,6 +6,7 @@ namespace AlexandreBulete\DddPageBundle;
 
 use AlexandreBulete\DddPageBundle\Infrastructure\Config\ConfiguredPlacementCatalog;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\PublicPage;
+use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\LocaleType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\PageIdType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\PlacementType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\SlugType;
@@ -81,7 +82,7 @@ final class DddPageBundle extends AbstractBundle
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $builder->prependExtensionConfig('doctrine', [
-            'dbal' => ['types' => [PageIdType::NAME => PageIdType::class, SlugType::NAME => SlugType::class, PlacementType::NAME => PlacementType::class]],
+            'dbal' => ['types' => [PageIdType::NAME => PageIdType::class, SlugType::NAME => SlugType::class, PlacementType::NAME => PlacementType::class, LocaleType::NAME => LocaleType::class]],
             'orm' => [
                 'mappings' => [
                     'Page' => [
@@ -99,6 +100,9 @@ final class DddPageBundle extends AbstractBundle
         }
         $builder->prependExtensionConfig('framework', [
             'translator' => ['paths' => [$this->getPath() . '/translations']],
+        ]);
+        $builder->prependExtensionConfig('twig', [
+            'form_themes' => ['@DddPage/form/versions.html.twig'],
         ]);
 
         if (self::adminEnabled($builder)) {

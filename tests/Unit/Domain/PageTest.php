@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Tests\Unit\Domain;
 
+use AlexandreBulete\DddFoundation\Domain\ValueObject\LocaleVO;
 use AlexandreBulete\DddPageBundle\Domain\Event\PageCreated;
+use AlexandreBulete\DddPageBundle\Domain\Event\PageTranslated;
+use AlexandreBulete\DddPageBundle\Domain\Exception\SameLanguageException;
 use AlexandreBulete\DddPageBundle\Domain\Event\PagePlaced;
 use AlexandreBulete\DddPageBundle\Domain\Event\PagePublished;
 use AlexandreBulete\DddPageBundle\Domain\Event\PageSlugChanged;
@@ -28,7 +31,7 @@ final class PageTest extends TestCase
     #[Test]
     public function a_new_page_is_offline(): void
     {
-        $page = Page::create(PageId::generate(), ' Legal notice ', Slug::fromString('legal-notice'), 'Text.', $this->now);
+        $page = Page::create(PageId::generate(), ' Legal notice ', Slug::fromString('legal-notice'), 'Text.', $this->now, LocaleVO::fromString('fr'));
 
         self::assertSame('Legal notice', $page->title);
         self::assertFalse($page->published);
@@ -38,7 +41,7 @@ final class PageTest extends TestCase
     #[Test]
     public function an_empty_page_cannot_go_online_nor_be_emptied_once_online(): void
     {
-        $page = Page::create(PageId::generate(), 'Privacy', Slug::fromString('privacy'), '  ', $this->now);
+        $page = Page::create(PageId::generate(), 'Privacy', Slug::fromString('privacy'), '  ', $this->now, LocaleVO::fromString('fr'));
         try {
             $page->publish($this->now);
             self::fail('An empty page went online.');
@@ -56,7 +59,7 @@ final class PageTest extends TestCase
     #[Test]
     public function only_changes_are_recorded_and_dated(): void
     {
-        $page = Page::create(PageId::generate(), 'Privacy', Slug::fromString('privacy'), 'Text.', $this->now);
+        $page = Page::create(PageId::generate(), 'Privacy', Slug::fromString('privacy'), 'Text.', $this->now, LocaleVO::fromString('fr'));
         $page->releaseEvents();
         $later = $this->now->modify('+1 day');
 
@@ -79,7 +82,7 @@ final class PageTest extends TestCase
     #[Test]
     public function placing_a_page_keeps_its_date_and_records_the_move(): void
     {
-        $page = Page::create(PageId::generate(), 'Legal notice', Slug::fromString('legal-notice'), 'Text.', $this->now);
+        $page = Page::create(PageId::generate(), 'Legal notice', Slug::fromString('legal-notice'), 'Text.', $this->now, LocaleVO::fromString('fr'));
         $page->releaseEvents();
 
         $page->place(Placement::fromString('legal'));
@@ -109,5 +112,34 @@ final class PageTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         Slug::fromString('legal--notice');
+    }
+
+    #[Test]
+    public function a_translation_starts_from_its_original_and_points_to_it(): void
+    {
+        $original = Page::create(PageId::generate(), 'À propos', Slug::fromString('a-propos'), 'Texte.', $this->now, LocaleVO::fromString('fr'));
+        $original->place(Placement::fromString('about'));
+        $english = $original->translateInto(PageId::generate(), LocaleVO::fromString('en'), $this->now);
+
+        self::assertSame(['À propos', 'a-propos', 'Texte.', 'en'], [$english->title, $english->slug->value(), $english->body, $english->locale->value()]);
+        self::assertFalse($english->published);
+        self::assertSame('about', $english->placement?->value());
+        self::assertTrue($english->originalId()->equals($original->id));
+        self::assertInstanceOf(PageTranslated::class, $english->releaseEvents()[1]);
+
+        // Asked from a translation, a translation still points to the original.
+        $spanish = $english->translateInto(PageId::generate(), LocaleVO::fromString('es'), $this->now);
+        self::assertTrue($spanish->originalId()->equals($original->id));
+        self::assertFalse($original->isTranslation());
+    }
+
+    #[Test]
+    public function a_page_is_not_translated_into_its_own_language(): void
+    {
+        $page = Page::create(PageId::generate(), 'Mentions', Slug::fromString('mentions'), 'Texte.', $this->now, LocaleVO::fromString('fr'));
+
+        $this->expectException(SameLanguageException::class);
+
+        $page->translateInto(PageId::generate(), LocaleVO::fromString('fr'), $this->now);
     }
 }

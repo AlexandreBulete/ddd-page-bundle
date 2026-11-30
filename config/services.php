@@ -8,6 +8,7 @@ use AlexandreBulete\DddPageBundle\Domain\Service\PlacementCatalogInterface;
 use AlexandreBulete\DddPageBundle\Domain\Service\SlugGeneratorInterface;
 use AlexandreBulete\DddPageBundle\Infrastructure\Config\ConfiguredPlacementCatalog;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\DoctrinePageRepository;
+use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\LocaleColumnDefault;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\ImmediateEventPublisher;
 use AlexandreBulete\DddPageBundle\Infrastructure\Text\AsciiSlugGenerator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -39,4 +40,6 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(DomainEventPublisherInterface::class, ImmediateEventPublisher::class);
     $services->alias(SlugGeneratorInterface::class, AsciiSlugGenerator::class);
     $services->alias(PlacementCatalogInterface::class, ConfiguredPlacementCatalog::class);
+
+    $services->get(LocaleColumnDefault::class)->arg('$defaultLocale', '%kernel.default_locale%');
 };
