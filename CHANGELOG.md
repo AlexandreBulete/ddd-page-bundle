@@ -1,3 +1,21 @@
+## [2.1.0] - 2026-12-03
+
+### 🚀 Features
+
+- The page list in the default language, with a badge per translation
+
+### 🐛 Bug Fixes
+
+- Refusal messages that other bundles share are worded for any record
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 2.0.0
+
+### 🚜 Refactor
+
+- The translations card comes from ddd-sylius-bundle
+- The translate action goes through ddd-sylius-bundle
 ## [2.0.0] - 2026-11-30
 
 ### 🚀 Features
