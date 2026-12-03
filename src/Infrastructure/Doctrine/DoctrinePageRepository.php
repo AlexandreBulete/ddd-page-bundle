@@ -120,9 +120,42 @@ final class DoctrinePageRepository extends DoctrineRepository implements PageRep
             ->getQuery()
             ->getResult();
 
-        // The original first, then the translations by language.
-        usort($pages, static fn (Page $a, Page $b): int => [$a->isTranslation(), $a->locale->value()] <=> [$b->isTranslation(), $b->locale->value()]);
+        usort($pages, self::originalFirst(...));
 
         return $pages;
+    }
+
+    public function versionsOfEach(array $originals): array
+    {
+        if ($originals === []) {
+            return [];
+        }
+
+        $ids = array_map(static fn (PageId $id): string => $id->toRfc4122(), $originals);
+        /** @var list<Page> $pages */
+        $pages = $this->em->createQueryBuilder()
+            ->select('p')
+            ->from(Page::class, 'p')
+            ->where('p.id IN (:ids)')
+            ->orWhere('p.translationOf IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+        usort($pages, self::originalFirst(...));
+
+        $families = [];
+        foreach ($pages as $page) {
+            $families[(string) $page->originalId()][] = $page;
+        }
+
+        return $families;
+    }
+
+    /**
+     * The original first, then the translations by language.
+     */
+    private static function originalFirst(Page $a, Page $b): int
+    {
+        return [$a->isTranslation(), $a->locale->value()] <=> [$b->isTranslation(), $b->locale->value()];
     }
 }

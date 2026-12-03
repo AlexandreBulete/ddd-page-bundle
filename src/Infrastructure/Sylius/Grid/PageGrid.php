@@ -6,6 +6,8 @@ namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Grid;
 
 use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource\PageResource;
+use AlexandreBulete\DddSyliusBundle\Grid\LocaleFilter;
+use AlexandreBulete\DddSyliusBundle\Grid\TranslationsField;
 use Sylius\Bundle\GridBundle\Builder\Action\CreateAction;
 use Sylius\Bundle\GridBundle\Builder\Action\DeleteAction;
 use Sylius\Bundle\GridBundle\Builder\Action\UpdateAction;
@@ -35,9 +37,13 @@ class PageGrid extends AbstractGrid implements ResourceAwareGridInterface
             ->setProvider(PageGridProvider::class)
             ->orderBy('title', 'asc')
             ->addField(StringField::create('title')->setLabel('page.page.title')->setSortable(true));
-        // The language column only where there is a choice of languages.
+        // Languages only where there is a choice of them: the originals by
+        // default, each with a badge per other language.
         if ($this->locales->isMultilingual()) {
-            $gridBuilder->addField(StringField::create('locale')->setLabel('page.page.locale'));
+            $gridBuilder
+                ->addFilter(LocaleFilter::create($this->locales, 'page.page.locale'))
+                ->addField(StringField::create('locale')->setLabel('page.page.locale'))
+                ->addField(TranslationsField::create('page_admin_page_update'));
         }
         $gridBuilder
             ->addField(StringField::create('slug')->setLabel('page.slug.label'))

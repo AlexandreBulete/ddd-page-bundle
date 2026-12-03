@@ -16,6 +16,7 @@ use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Validator\UniquePageSlu
 use AlexandreBulete\DddSyliusBundle\Admin\View\AdminRecordInterface;
 use AlexandreBulete\DddSyliusBundle\Admin\View\StatusBadge;
 use AlexandreBulete\DddSyliusBundle\Translation\TranslatableResourceInterface;
+use AlexandreBulete\DddSyliusBundle\Translation\TranslationBadge;
 use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
 use Sylius\Resource\Metadata\AsResource;
 use Sylius\Resource\Metadata\Create;
@@ -75,6 +76,12 @@ final class PageResource implements ResourceInterface, AdminRecordInterface, Tra
          * @var list<string>
          */
         public array $missingLocales = [],
+        /**
+         * The page in the site's other languages, for the list.
+         *
+         * @var list<TranslationBadge>
+         */
+        public array $translations = [],
     ) {}
 
     public function getId(): ?AbstractUid

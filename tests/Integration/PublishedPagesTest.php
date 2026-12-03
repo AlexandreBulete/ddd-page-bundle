@@ -30,6 +30,7 @@ use AlexandreBulete\DddPageBundle\Domain\Exception\PlacementTakenException;
 use AlexandreBulete\DddPageBundle\Domain\Exception\UnknownPlacementException;
 use AlexandreBulete\DddPageBundle\Domain\Exception\SlugAlreadyUsedException;
 use AlexandreBulete\DddPageBundle\Domain\Model\Page;
+use AlexandreBulete\DddPageBundle\Domain\ValueObject\PageId;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\Placement;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\Slug;
 use AlexandreBulete\DddPageBundle\Infrastructure\Config\ConfiguredPlacementCatalog;
@@ -172,6 +173,22 @@ final class PublishedPagesTest extends TestCase
         $delete(new DeletePageCommand($original->id));
         $this->em->clear();
         self::assertNull($this->pages->findById($original->id));
+    }
+
+    #[Test]
+    public function theVersionsOfSeveralPagesAreReadAtOnce(): void
+    {
+        $about = $this->create('À propos');
+        $english = $this->translate($about, 'en');
+        $credits = $this->create('Crédits');
+        $this->em->clear();
+
+        $families = $this->pages->versionsOfEach([$english->originalId(), $credits->id, PageId::generate()]);
+
+        self::assertSame([(string) $about->id, (string) $credits->id], array_keys($families));
+        self::assertSame(['fr', 'en'], array_map(static fn (Page $page): string => $page->locale->value(), $families[(string) $about->id]));
+        self::assertCount(1, $families[(string) $credits->id]);
+        self::assertSame([], $this->pages->versionsOfEach([]));
     }
 
     private function translate(Page $page, string $locale): Page

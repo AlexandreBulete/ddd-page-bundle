@@ -46,4 +46,15 @@ interface PageRepositoryInterface extends RepositoryInterface
      * @return list<Page>
      */
     public function versionsOf(PageId $original): array;
+
+    /**
+     * The versions of several pages at once, by original (as a string), each
+     * ordered as versionsOf() orders them; an original that does not exist
+     * is left out.
+     *
+     * @param list<PageId> $originals
+     *
+     * @return array<string, list<Page>>
+     */
+    public function versionsOfEach(array $originals): array;
 }
