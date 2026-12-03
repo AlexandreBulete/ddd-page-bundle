@@ -27,6 +27,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final readonly class TranslatePageAction
 {
+    public const string ROUTE = 'page_admin_page_translate';
     public const string CSRF_ID = 'page_translate';
 
     public function __construct(
@@ -36,7 +37,7 @@ final readonly class TranslatePageAction
         private TranslatorInterface $translator,
     ) {}
 
-    #[Route(path: '/admin/pages/{id}/translate/{locale}', name: 'page_admin_page_translate', methods: ['POST'])]
+    #[Route(path: '/admin/pages/{id}/translate/{locale}', name: self::ROUTE, methods: ['POST'])]
     public function __invoke(Request $request, string $id, string $locale): RedirectResponse
     {
         if (!$this->csrf->isTokenValid(new CsrfToken(self::CSRF_ID, $request->request->getString('_translate_token')))) {

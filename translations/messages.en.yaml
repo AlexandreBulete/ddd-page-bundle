@@ -29,7 +29,3 @@ page:
     slug:
         label: Address
         help: "The end of the URL, e.g. legal-notice. Empty: taken from the title."
-    translations:
-        create: "Create the %locale% version"
-        help: "An offline copy of this page, to rewrite in the chosen language."
-        save_first: "Save the page to translate it."

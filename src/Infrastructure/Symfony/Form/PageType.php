@@ -14,7 +14,9 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\OptionsResolver\OptionsResolver;use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Controller\TranslatePageAction;
+use AlexandreBulete\DddSyliusBundle\Form\Type\TranslationsType;
+
 
 final class PageType extends AbstractType
 {
@@ -42,7 +44,12 @@ final class PageType extends AbstractType
             ->add('published', CheckboxType::class, ['label' => 'page.page.published', 'help' => 'page.page.published_help', 'required' => false, 'switch' => true, 'section' => 'publication'])
             ->add('slug', TextType::class, ['label' => 'page.slug.label', 'label_attr' => ['class' => 'visually-hidden'], 'help' => 'page.slug.help', 'required' => false, 'prefix' => $this->publicPage?->prefix($locale), 'section' => 'address']);
         if ($this->locales->isMultilingual()) {
-            $builder->add('versions', PageVersionsType::class, ['section' => 'translations']);
+            $builder->add('versions', TranslationsType::class, [
+                'section' => 'translations',
+                'edit_route' => 'page_admin_page_update',
+                'translate_route' => TranslatePageAction::ROUTE,
+                'csrf_id' => TranslatePageAction::CSRF_ID,
+            ]);
         }
     }
 

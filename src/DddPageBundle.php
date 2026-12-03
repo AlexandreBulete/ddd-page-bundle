@@ -101,9 +101,6 @@ final class DddPageBundle extends AbstractBundle
         $builder->prependExtensionConfig('framework', [
             'translator' => ['paths' => [$this->getPath() . '/translations']],
         ]);
-        $builder->prependExtensionConfig('twig', [
-            'form_themes' => ['@DddPage/form/versions.html.twig'],
-        ]);
 
         if (self::adminEnabled($builder)) {
             // DddSyliusBundle only globs the application's own resources.

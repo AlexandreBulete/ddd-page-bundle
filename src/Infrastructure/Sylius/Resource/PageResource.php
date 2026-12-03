@@ -23,7 +23,9 @@ use AlexandreBulete\DddSyliusBundle\Admin\View\AdminRecordInterface;
 use AlexandreBulete\DddSyliusBundle\Admin\View\StatusBadge;
 use Symfony\Component\Uid\AbstractUid;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;use AlexandreBulete\DddSyliusBundle\Translation\TranslatableResourceInterface;
+use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
+
 
 #[AsResource(
     alias: 'page.page',
@@ -40,7 +42,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
     ],
 )]
 #[UniquePageSlug]
-final class PageResource implements ResourceInterface, AdminRecordInterface
+final class PageResource implements ResourceInterface, AdminRecordInterface, TranslatableResourceInterface
 {
     public function __construct(
         public ?AbstractUid $id = null,
@@ -63,7 +65,7 @@ final class PageResource implements ResourceInterface, AdminRecordInterface
          * Every version of the page, this one included, on a site in several
          * languages: for the translations card.
          *
-         * @var list<array{id: string, locale: string, title: string, published: bool, current: bool}>
+         * @var list<TranslationVersion>
          */
         public array $versions = [],
         /**
@@ -77,6 +79,21 @@ final class PageResource implements ResourceInterface, AdminRecordInterface
     public function getId(): ?AbstractUid
     {
         return $this->id;
+    }
+
+    public function translationSubjectId(): ?string
+    {
+        return $this->id === null ? null : (string) $this->id;
+    }
+
+    public function translationVersions(): array
+    {
+        return $this->versions;
+    }
+
+    public function missingLocales(): array
+    {
+        return $this->missingLocales;
     }
 
     /**

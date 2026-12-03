@@ -15,7 +15,8 @@ use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\PublicPage;
 use Sylius\Resource\Context\Context;
 use Sylius\Resource\Context\Option\RequestOption;
 use Sylius\Resource\Metadata\Operation;
-use Sylius\Resource\State\ProviderInterface;
+use Sylius\Resource\State\ProviderInterface;use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
+
 
 final readonly class PageItemProvider implements ProviderInterface
 {
@@ -45,13 +46,13 @@ final readonly class PageItemProvider implements ProviderInterface
             $present = [];
             foreach ($versions as $version) {
                 $present[] = $version->locale->value();
-                $resource->versions[] = [
-                    'id' => (string) $version->id,
-                    'locale' => $version->locale->value(),
-                    'title' => $version->title,
-                    'published' => $version->published,
-                    'current' => $version->id->equals($page->id),
-                ];
+                $resource->versions[] = new TranslationVersion(
+                    (string) $version->id,
+                    $version->locale->value(),
+                    $version->title,
+                    $version->published,
+                    $version->id->equals($page->id),
+                );
             }
             foreach ($this->locales->enabled() as $locale) {
                 if (!in_array($locale->value(), $present, true)) {

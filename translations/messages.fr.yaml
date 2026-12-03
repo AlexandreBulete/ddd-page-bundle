@@ -29,7 +29,3 @@ page:
     slug:
         label: Adresse
         help: "La fin de l'URL, par exemple mentions-legales. Vide : tirée du titre."
-    translations:
-        create: "Créer la version %locale%"
-        help: "Une copie hors ligne de cette page, à réécrire dans la langue choisie."
-        save_first: "Enregistrez la page pour pouvoir la traduire."
