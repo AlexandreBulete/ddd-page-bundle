@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddPageBundle\Tests\Integration;
 
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Migrations\Version20261124100000;
-use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\LocaleColumnDefault;
+use AlexandreBulete\DddDoctrineBridge\Locale\LocaleColumnDefault;
+use AlexandreBulete\DddPageBundle\Domain\Model\Page;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Migrations\Version20261126100000;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Migrations\Version20261201120000;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\LocaleType;
@@ -68,7 +69,7 @@ final class PageDatabase
         }
 
         $events = new EventManager();
-        $events->addEventListener(Events::loadClassMetadata, new LocaleColumnDefault(self::DEFAULT_LOCALE));
+        $events->addEventListener(Events::loadClassMetadata, new LocaleColumnDefault(self::DEFAULT_LOCALE, [Page::class]));
 
         return new EntityManager($connection, $config, $events);
     }

@@ -10,7 +10,7 @@
   ],
   "require": {
     "php": "^8.4",
-    "alexandrebulete/ddd-doctrine-bridge": "^1.4",
+    "alexandrebulete/ddd-doctrine-bridge": "^1.6",
     "alexandrebulete/ddd-foundation": "^1.7",
     "alexandrebulete/ddd-sylius-bundle": "^1.8",
     "alexandrebulete/ddd-symfony-bundle": "^1.8",

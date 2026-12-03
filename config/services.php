@@ -8,9 +8,10 @@ use AlexandreBulete\DddPageBundle\Domain\Service\PlacementCatalogInterface;
 use AlexandreBulete\DddPageBundle\Domain\Service\SlugGeneratorInterface;
 use AlexandreBulete\DddPageBundle\Infrastructure\Config\ConfiguredPlacementCatalog;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\DoctrinePageRepository;
-use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\LocaleColumnDefault;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\ImmediateEventPublisher;
 use AlexandreBulete\DddPageBundle\Infrastructure\Text\AsciiSlugGenerator;
+use AlexandreBulete\DddDoctrineBridge\Locale\LocaleColumnDefault;
+use AlexandreBulete\DddPageBundle\Domain\Model\Page;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container): void {
@@ -41,5 +42,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(SlugGeneratorInterface::class, AsciiSlugGenerator::class);
     $services->alias(PlacementCatalogInterface::class, ConfiguredPlacementCatalog::class);
 
-    $services->get(LocaleColumnDefault::class)->arg('$defaultLocale', '%kernel.default_locale%');
+    $services->set('ddd_page.locale_column_default', LocaleColumnDefault::class)
+        ->args(['%kernel.default_locale%', [Page::class]])
+        ->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 };
