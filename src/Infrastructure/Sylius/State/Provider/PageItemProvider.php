@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\State\Provider;
 
 use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
-use AlexandreBulete\DddPageBundle\Application\Query\FindPageVersions\FindPageVersionsQuery;
+use AlexandreBulete\DddFoundation\Application\Query\QueryBusInterface;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPage\FindPageQuery;
+use AlexandreBulete\DddPageBundle\Application\Query\FindPageVersions\FindPageVersionsQuery;
 use AlexandreBulete\DddPageBundle\Domain\Model\Page;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\PageId;
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource\PageResource;
-use AlexandreBulete\DddFoundation\Application\Query\QueryBusInterface;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\PublicPage;
+use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
 use Sylius\Resource\Context\Context;
 use Sylius\Resource\Context\Option\RequestOption;
 use Sylius\Resource\Metadata\Operation;
-use Sylius\Resource\State\ProviderInterface;use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
+use Sylius\Resource\State\ProviderInterface;
 
 
 final readonly class PageItemProvider implements ProviderInterface

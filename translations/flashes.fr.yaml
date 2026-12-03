@@ -1,5 +1,3 @@
-page:
-    translated: "Version %locale% créée, hors ligne : réécrivez-la puis mettez-la en ligne."
 domain_refusal:
     empty_page_exception: "Une page vide ne peut pas être mise en ligne, ni vidée une fois en ligne."
     slug_already_used_exception: "Cette adresse est déjà prise : « %slug% »."

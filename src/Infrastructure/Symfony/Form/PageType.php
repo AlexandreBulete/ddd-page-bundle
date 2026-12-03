@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Form;
 
 use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
-use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource\PageResource;
 use AlexandreBulete\DddPageBundle\Infrastructure\Config\ConfiguredPlacementCatalog;
-use AlexandreBulete\DddSymfonyBundle\Form\Type\MarkdownType;
+use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource\PageResource;
+use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Controller\TranslatePageAction;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\PublicPage;
+use AlexandreBulete\DddSyliusBundle\Form\Type\TranslationsType;
+use AlexandreBulete\DddSymfonyBundle\Form\Type\MarkdownType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Controller\TranslatePageAction;
-use AlexandreBulete\DddSyliusBundle\Form\Type\TranslationsType;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 
 final class PageType extends AbstractType
@@ -32,7 +33,7 @@ final class PageType extends AbstractType
         $locale = $data instanceof PageResource ? $data->locale : null;
         $builder
             ->add('title', TextType::class, ['label' => 'page.page.title', 'section' => 'content'])
-                        ->add('body', MarkdownType::class, ['label' => 'page.page.body', 'help' => 'page.page.body_help', 'required' => false, 'attr' => ['rows' => 22], 'section' => 'content'])
+            ->add('body', MarkdownType::class, ['label' => 'page.page.body', 'help' => 'page.page.body_help', 'required' => false, 'attr' => ['rows' => 22], 'section' => 'content'])
             ->add('placement', ChoiceType::class, [
                 'label' => 'page.page.placement',
                 'help' => 'page.page.placement_help',

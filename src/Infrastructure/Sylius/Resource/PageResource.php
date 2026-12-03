@@ -13,18 +13,19 @@ use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\State\Processor\UpdatePa
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\State\Provider\PageItemProvider;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Form\PageType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Validator\UniquePageSlug;
+use AlexandreBulete\DddSyliusBundle\Admin\View\AdminRecordInterface;
+use AlexandreBulete\DddSyliusBundle\Admin\View\StatusBadge;
+use AlexandreBulete\DddSyliusBundle\Translation\TranslatableResourceInterface;
+use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
 use Sylius\Resource\Metadata\AsResource;
 use Sylius\Resource\Metadata\Create;
 use Sylius\Resource\Metadata\Delete;
 use Sylius\Resource\Metadata\Index;
 use Sylius\Resource\Metadata\Update;
 use Sylius\Resource\Model\ResourceInterface;
-use AlexandreBulete\DddSyliusBundle\Admin\View\AdminRecordInterface;
-use AlexandreBulete\DddSyliusBundle\Admin\View\StatusBadge;
 use Symfony\Component\Uid\AbstractUid;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;use AlexandreBulete\DddSyliusBundle\Translation\TranslatableResourceInterface;
-use AlexandreBulete\DddSyliusBundle\Translation\TranslationVersion;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 
 #[AsResource(

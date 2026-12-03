@@ -1,5 +1,3 @@
-page:
-    translated: "%locale% version created, offline: rewrite it, then put it online."
 domain_refusal:
     empty_page_exception: An empty page cannot go online, nor be emptied once online.
     slug_already_used_exception: "That address is already taken: \"%slug%\"."
