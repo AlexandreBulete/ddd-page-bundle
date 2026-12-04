@@ -15,5 +15,7 @@ final readonly class PageSlugChanged implements DomainEvent
         public string $pageId,
         public string $slug,
         public string $previousSlug,
+        /** The language of the address: the same slug may hold one record per language. Null from an event recorded by an older version. */
+        public ?string $locale = null,
     ) {}
 }

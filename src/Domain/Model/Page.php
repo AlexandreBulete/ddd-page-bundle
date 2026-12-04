@@ -117,7 +117,7 @@ final class Page
         $previous = $this->slug;
         $this->slug = $slug;
         $this->updatedAt = $at;
-        $this->recordEvent(new PageSlugChanged((string) $this->id, $slug->value(), $previous->value()));
+        $this->recordEvent(new PageSlugChanged((string) $this->id, $slug->value(), $previous->value(), $this->locale->value()));
     }
 
     public function rewrite(string $body, \DateTimeImmutable $at): void

@@ -75,6 +75,7 @@ final class PageTest extends TestCase
         self::assertCount(2, $events);
         self::assertInstanceOf(PageSlugChanged::class, $events[0]);
         self::assertSame('privacy', $events[0]->previousSlug);
+        self::assertSame('fr', $events[0]->locale);
         self::assertInstanceOf(PagePublished::class, $events[1]);
         self::assertEquals($later, $page->updatedAt);
     }
