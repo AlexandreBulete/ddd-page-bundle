@@ -1,3 +1,12 @@
+## [2.3.0] - 2026-12-04
+
+### 🚀 Features
+
+- Page checks
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 2.2.0
 ## [2.2.0] - 2026-12-04
 
 ### 🚀 Features
