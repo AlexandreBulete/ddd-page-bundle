@@ -4,31 +4,34 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Tests\Integration;
 
+use AlexandreBulete\DddFoundation\Application\Check\CheckStatus;
+use AlexandreBulete\DddFoundation\Application\Check\ContentCheck;
+use AlexandreBulete\DddFoundation\Domain\ValueObject\LocaleVO;
+use AlexandreBulete\DddFoundation\Infrastructure\Locale\ConfiguredLocales;
+use AlexandreBulete\DddPageBundle\Application\Check\PageChecker;
 use AlexandreBulete\DddPageBundle\Application\Command\ChangePageSlug\ChangePageSlugCommand;
 use AlexandreBulete\DddPageBundle\Application\Command\ChangePageSlug\ChangePageSlugHandler;
 use AlexandreBulete\DddPageBundle\Application\Command\CreatePage\CreatePageCommand;
 use AlexandreBulete\DddPageBundle\Application\Command\CreatePage\CreatePageHandler;
+use AlexandreBulete\DddPageBundle\Application\Command\DeletePage\DeletePageCommand;
+use AlexandreBulete\DddPageBundle\Application\Command\DeletePage\DeletePageHandler;
 use AlexandreBulete\DddPageBundle\Application\Command\PlacePage\PlacePageCommand;
 use AlexandreBulete\DddPageBundle\Application\Command\PlacePage\PlacePageHandler;
 use AlexandreBulete\DddPageBundle\Application\Command\PublishPage\PublishPageCommand;
 use AlexandreBulete\DddPageBundle\Application\Command\PublishPage\PublishPageHandler;
-use AlexandreBulete\DddFoundation\Domain\ValueObject\LocaleVO;
-use AlexandreBulete\DddFoundation\Infrastructure\Locale\ConfiguredLocales;
-use AlexandreBulete\DddPageBundle\Application\Command\DeletePage\DeletePageCommand;
-use AlexandreBulete\DddPageBundle\Application\Command\DeletePage\DeletePageHandler;
 use AlexandreBulete\DddPageBundle\Application\Command\TranslatePage\TranslatePageCommand;
 use AlexandreBulete\DddPageBundle\Application\Command\TranslatePage\TranslatePageHandler;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPage\FindPublishedPageHandler;
+use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPage\FindPublishedPageQuery;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPageVersions\FindPublishedPageVersionsHandler;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPageVersions\FindPublishedPageVersionsQuery;
 use AlexandreBulete\DddPageBundle\Domain\Exception\PageHasTranslationsException;
-use AlexandreBulete\DddPageBundle\Domain\Exception\TranslationExistsException;
-use AlexandreBulete\DddPageBundle\Domain\Exception\UnknownLocaleException;
-use AlexandreBulete\DddPageBundle\Application\Query\FindPublishedPage\FindPublishedPageQuery;
 use AlexandreBulete\DddPageBundle\Domain\Exception\PageNotFoundException;
 use AlexandreBulete\DddPageBundle\Domain\Exception\PlacementTakenException;
-use AlexandreBulete\DddPageBundle\Domain\Exception\UnknownPlacementException;
 use AlexandreBulete\DddPageBundle\Domain\Exception\SlugAlreadyUsedException;
+use AlexandreBulete\DddPageBundle\Domain\Exception\TranslationExistsException;
+use AlexandreBulete\DddPageBundle\Domain\Exception\UnknownLocaleException;
+use AlexandreBulete\DddPageBundle\Domain\Exception\UnknownPlacementException;
 use AlexandreBulete\DddPageBundle\Domain\Model\Page;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\PageId;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\Placement;
@@ -204,6 +207,21 @@ final class PublishedPagesTest extends TestCase
         ]);
 
         return (new PlacePageHandler($this->pages, $catalog))(new PlacePageCommand($page->id, $placement === null ? null : Placement::fromString($placement)));
+    }
+
+    #[Test]
+    public function a_page_is_checked_with_its_text_and_its_translations(): void
+    {
+        $original = $this->online($this->create('Mentions légales'));
+        $english = $this->translate($original, 'en');
+        $this->em->clear();
+
+        $checks = (new PageChecker($this->pages, $this->locales))->check(PageChecker::KIND, [(string) $original->id, (string) $english->id, 'unknown']);
+
+        self::assertSame([(string) $original->id, (string) $english->id], array_keys($checks));
+        // A legal notice: no length nor link expected.
+        self::assertSame(['text.words', 'translation.versions', 'translation.translated'], array_map(static fn (ContentCheck $check): string => $check->id, $checks[(string) $original->id]));
+        self::assertSame(CheckStatus::Review, $checks[(string) $english->id][1]->status);
     }
 
     private function create(string $title): Page

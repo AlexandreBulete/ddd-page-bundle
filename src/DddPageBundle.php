@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle;
 
+use AlexandreBulete\DddPageBundle\Application\Check\PageChecker;
 use AlexandreBulete\DddPageBundle\Infrastructure\Config\ConfiguredPlacementCatalog;
-use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\PublicPage;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\LocaleType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\PageIdType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\PlacementType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Doctrine\Type\SlugType;
+use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\PublicPage;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  * Standalone pages (legal notice, privacy policy…), written in Markdown in a
  * Sylius back office and read through public queries.
  *
- * @phpstan-type PageConfig array{admin: array{enabled: bool}, public_route: ?string, placements: array<string, array{label: string, exclusive: bool}>}
+ * @phpstan-type PageConfig array{admin: array{enabled: bool}, checks: array{min_words: int, internal_link: bool}, public_route: ?string, placements: array<string, array{label: string, exclusive: bool}>}
  */
 final class DddPageBundle extends AbstractBundle
 {
@@ -37,6 +38,14 @@ final class DddPageBundle extends AbstractBundle
                             ->defaultTrue()
                             ->info('Sylius back-office screens. Turn off for a headless deployment.')
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('checks')
+                    ->info('The content checks of the back office (ADR: explicit checks).')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('min_words')->defaultValue(0)->min(0)->info('Below it, a page\'s text is to review. 0 checks only that there is one.')->end()
+                        ->booleanNode('internal_link')->defaultFalse()->info('Whether a page should link to another page of the site.')->end()
                     ->end()
                 ->end()
                 ->scalarNode('public_route')
@@ -69,6 +78,9 @@ final class DddPageBundle extends AbstractBundle
         /** @var PageConfig $config */
         $container->import($this->getPath() . '/config/services.php');
         $container->services()->get(ConfiguredPlacementCatalog::class)->arg('$placements', $config['placements']);
+        $container->services()->get(PageChecker::class)
+            ->arg('$minWords', $config['checks']['min_words'])
+            ->arg('$internalLink', $config['checks']['internal_link']);
         if ($config['admin']['enabled']) {
             $container->import($this->getPath() . '/config/services_admin.php');
         }

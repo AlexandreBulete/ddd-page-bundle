@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource;
 
+use AlexandreBulete\DddFoundation\Application\Check\ContentChecks;
+use AlexandreBulete\DddPageBundle\Application\Check\PageChecker;
 use AlexandreBulete\DddPageBundle\Domain\Model\Page;
 use AlexandreBulete\DddPageBundle\Domain\ValueObject\Slug;
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Grid\PageGrid;
@@ -13,6 +15,7 @@ use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\State\Processor\UpdatePa
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\State\Provider\PageItemProvider;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Form\PageType;
 use AlexandreBulete\DddPageBundle\Infrastructure\Symfony\Validator\UniquePageSlug;
+use AlexandreBulete\DddSyliusBundle\Admin\Check\CheckedResourceInterface;
 use AlexandreBulete\DddSyliusBundle\Admin\View\AdminRecordInterface;
 use AlexandreBulete\DddSyliusBundle\Admin\View\StatusBadge;
 use AlexandreBulete\DddSyliusBundle\Translation\TranslatableResourceInterface;
@@ -44,8 +47,11 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
     ],
 )]
 #[UniquePageSlug]
-final class PageResource implements ResourceInterface, AdminRecordInterface, TranslatableResourceInterface
+final class PageResource implements ResourceInterface, AdminRecordInterface, TranslatableResourceInterface, CheckedResourceInterface
 {
+    /** The content's checks, for the list (filled by the grid provider). */
+    public ?ContentChecks $checks = null;
+
     public function __construct(
         public ?AbstractUid $id = null,
         #[Assert\NotBlank]
@@ -87,6 +93,16 @@ final class PageResource implements ResourceInterface, AdminRecordInterface, Tra
     public function getId(): ?AbstractUid
     {
         return $this->id;
+    }
+
+    public function checkKind(): string
+    {
+        return PageChecker::KIND;
+    }
+
+    public function checkId(): ?string
+    {
+        return $this->id === null ? null : (string) $this->id;
     }
 
     public function translationSubjectId(): ?string

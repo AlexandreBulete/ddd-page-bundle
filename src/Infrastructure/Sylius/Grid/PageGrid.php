@@ -6,6 +6,7 @@ namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Grid;
 
 use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
 use AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Resource\PageResource;
+use AlexandreBulete\DddSyliusBundle\Grid\ChecksField;
 use AlexandreBulete\DddSyliusBundle\Grid\LocaleFilter;
 use AlexandreBulete\DddSyliusBundle\Grid\TranslationsField;
 use Sylius\Bundle\GridBundle\Builder\Action\CreateAction;
@@ -48,6 +49,7 @@ class PageGrid extends AbstractGrid implements ResourceAwareGridInterface
         $gridBuilder
             ->addField(StringField::create('slug')->setLabel('page.slug.label'))
             ->addField(StringField::create('placementLabel')->setLabel('page.page.placement'))
+            ->addField(ChecksField::create())
             ->addField(TwigField::create('published', '@DddSylius/admin/grid/field/status.html.twig')->setLabel('page.page.status')->setPath('adminStatus')->setSortable(true, 'published'))
             ->addField(DateTimeField::create('updatedAt')->setLabel('page.page.updated_at')->setSortable(true))
             ->addActionGroup(MainActionGroup::create(CreateAction::create()))

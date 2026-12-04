@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddPageBundle\Infrastructure\Sylius\Grid;
 
+use AlexandreBulete\DddFoundation\Application\Check\ContentChecks;
+use AlexandreBulete\DddFoundation\Application\Check\FindContentChecksQuery;
 use AlexandreBulete\DddFoundation\Application\Locale\LocalesInterface;
 use AlexandreBulete\DddFoundation\Application\Query\QueryBusInterface;
+use AlexandreBulete\DddPageBundle\Application\Check\PageChecker;
 use AlexandreBulete\DddPageBundle\Application\Query\FindPages\FindPagesQuery;
 use AlexandreBulete\DddPageBundle\Application\Query\FindVersionsOfPages\FindVersionsOfPagesQuery;
 use AlexandreBulete\DddPageBundle\Domain\Model\Page;
@@ -54,6 +57,10 @@ final readonly class PageGridProvider implements DataProviderInterface
         $families = $this->families($pages);
         $locales = array_map(static fn ($locale): string => $locale->value(), $this->locales->enabled());
 
+        // The checks of the whole page, in one query.
+        /** @var array<string, ContentChecks> $checks */
+        $checks = $this->queryBus->ask(new FindContentChecksQuery(PageChecker::KIND, array_map(static fn (Page $page): string => (string) $page->id, $pages)));
+
         $data = [];
         foreach ($pages as $page) {
             $placement = $page->placement?->value();
@@ -65,6 +72,7 @@ final readonly class PageGridProvider implements DataProviderInterface
                     $locales,
                 );
             }
+            $resource->checks = $checks[(string) $page->id] ?? null;
             $data[] = $resource;
         }
 

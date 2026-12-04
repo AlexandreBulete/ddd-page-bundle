@@ -85,6 +85,9 @@ per request and placement.
 page:
     admin:
         enabled: true   # Sylius screens; false for a headless setup
+    checks:             # the back office's content checks
+        min_words: 0    # below it, the text is to review (0: only that there is one)
+        internal_link: false # whether a page should link to another one
     public_route: page  # the route showing a page (takes `slug`): the back
                         # office prefixes the slug field and links to the page
     placements:         # where the site links pages; none by default
@@ -96,6 +99,16 @@ page:
 Labels are translated in the `messages` domain: a key works as well as a
 text. Renaming or dropping a placement leaves the pages on it in the database
 but linked from nowhere — the template no longer asks for them.
+
+## Checks
+
+`PageChecker` (kind `page.page`) gives a page's checks to
+`FindContentChecksQuery` (`ddd-foundation`), shown by `ddd-sylius-bundle` in
+the edition screen and as a "7/9" column in the list: a text, a text
+alternative on every picture, and on a site in several languages its
+translations (a version in each language, translated, online when the
+original is). Length and links are off by default: a legal notice needs
+neither.
 
 ## Seams
 

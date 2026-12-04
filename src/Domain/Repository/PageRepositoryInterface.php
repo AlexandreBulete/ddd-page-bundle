@@ -57,4 +57,13 @@ interface PageRepositoryInterface extends RepositoryInterface
      * @return array<string, list<Page>>
      */
     public function versionsOfEach(array $originals): array;
+
+    /**
+     * In the order of the identifiers given; unknown ones are left out.
+     *
+     * @param list<PageId> $ids
+     *
+     * @return list<Page>
+     */
+    public function findByIds(array $ids): array;
 }

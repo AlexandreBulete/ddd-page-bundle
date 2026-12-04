@@ -125,6 +125,36 @@ final class DoctrinePageRepository extends DoctrineRepository implements PageRep
         return $pages;
     }
 
+    public function findByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        /** @var list<Page> $found */
+        $found = $this->em->createQueryBuilder()
+            ->select('p')
+            ->from(Page::class, 'p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (PageId $id): string => $id->toRfc4122(), $ids))
+            ->getQuery()
+            ->getResult();
+
+        $byId = [];
+        foreach ($found as $page) {
+            $byId[(string) $page->id] = $page;
+        }
+
+        $ordered = [];
+        foreach ($ids as $id) {
+            if (isset($byId[(string) $id])) {
+                $ordered[] = $byId[(string) $id];
+            }
+        }
+
+        return $ordered;
+    }
+
     public function versionsOfEach(array $originals): array
     {
         if ($originals === []) {
